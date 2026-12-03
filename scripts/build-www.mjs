@@ -23,12 +23,19 @@ const PAGES = [
   "avis.html",
   "conditions.html",
   "politiques.html",
-  "propos.html"
+  "propos.html",
+  "demarrer.html",
+  "ajouter.html",
+  "salons.html"
 ];
 
 // Modules JS chargés par les pages, plus le service worker.
 const SCRIPTS = [
   "app-nav.js",
+  "sis-bundle.js",
+  "sis-ui.js",
+  "sis-ui-extras.js",
+  "sis-vault.js",
   "bottom-nav.js",
   "leaderboard-utils.js",
   "leaderboard-sync.js",
@@ -42,6 +49,7 @@ const SCRIPTS = [
 ];
 
 const ASSETS = [
+  "sis-ui.css",
   "manifest.json",
   "robots.txt",
   "sitemap.xml",

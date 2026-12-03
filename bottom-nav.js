@@ -39,8 +39,8 @@ html[data-theme="dark"] .sis-bottom-nav {
   width: 100%;
   max-width: 480px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(var(--sis-nav-count, 4), minmax(0, 1fr));
+  gap: 4px;
 }
 
 .sis-bottom-nav__link {
@@ -156,6 +156,12 @@ const ITEMS = [
     svg: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'
   },
   {
+    key: "salons",
+    label: "Salons",
+    href: "salons.html",
+    svg: '<path d="M4 21h16"/><path d="M6.5 21V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v16"/><path d="M13.6 12.4h.01"/>'
+  },
+  {
     key: "compte",
     label: "Compte",
     href: "compte.html",
@@ -184,6 +190,7 @@ export function mountBottomNav(activeKey, options = {}) {
 
     const inner = document.createElement("div");
     inner.className = "sis-bottom-nav__inner";
+    inner.style.setProperty("--sis-nav-count", String(ITEMS.length));
 
     for (const item of ITEMS) {
       const a = document.createElement("a");

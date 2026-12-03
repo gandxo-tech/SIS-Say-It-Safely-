@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>SIS — Créer mon identité</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0A0C0B">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="sis-ui.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script type="module" src="app-nav.js"></script>
+</head>
+<body class="sis">
+
+<header class="sis-top">
+  <a class="sis-top__back" id="backLink" href="index.html" aria-label="Retour">
+    <span data-icon="back"></span>
+  </a>
+  <span class="sis-top__title">Mon identité</span>
+</header>
+
+<main class="sis-wrap">
+
+  <!-- Une identité existe déjà sur ce téléphone -->
+  <section id="viewExisting" hidden>
+    <div class="sis-hero">
+      <p class="sis-eyebrow">Identité sur cet appareil</p>
+      <h1 class="sis-h1">Tu es déjà là.</h1>
+      <p class="sis-lead">Cette identité est rangée dans le coffre de ce téléphone. Personne d'autre n'y a accès.</p>
+    </div>
+
+    <div class="sis-card">
+      <div class="sis-stack">
+        <div>
+          <p class="sis-sub">Ton pseudo</p>
+          <p class="sis-h2" id="existPseudo">—</p>
+        </div>
+        <div>
+          <p class="sis-sub">Ton code de vérification</p>
+          <ul class="sis-code" id="existCode"></ul>
+          <p class="sis-hint">Lis-le à voix haute pour qu'un ami vérifie qu'il parle bien à toi.</p>
+        </div>
+        <div>
+          <p class="sis-sub">Ton lien à mettre dans ta story</p>
+          <code class="sis-link-box" id="existLink"></code>
+        </div>
+        <div class="sis-actions">
+          <button class="sis-btn" type="button" id="btnCopyLink">
+            <span data-icon="copy"></span> Copier mon lien
+          </button>
+          <a class="sis-btn sis-btn--ghost" href="salons.html">
+            <span data-icon="door"></span> Mes salons
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sis-card">
+      <div class="sis-qr" id="existQr"></div>
+      <p class="sis-hint" style="text-align:center">Un ami peut scanner ce QR pour t'ajouter, sans taper de lien.</p>
+    </div>
+
+    <div style="margin-top:22px">
+      <button class="sis-btn sis-btn--quiet sis-btn--block" type="button" id="btnRestart">
+        <span data-icon="refresh"></span> Créer une autre identité sur ce téléphone
+      </button>
+      <p class="sis-hint" style="text-align:center">L'ancienne identité et ses contacts seront effacés. Tes 12 mots restent valables ailleurs.</p>
+    </div>
+  </section>
+
+  <!-- Étape 1 : le pseudo -->
+  <section id="viewPseudo" hidden>
+    <div class="sis-steps" id="steps" aria-hidden="true">
+      <span class="sis-steps__dot is-done"></span>
+      <span class="sis-steps__dot"></span>
+      <span class="sis-steps__dot"></span>
+    </div>
+
+    <div class="sis-hero">
+      <p class="sis-eyebrow">Étape 1 sur 3</p>
+      <h1 class="sis-h1">Choisis un pseudo.</h1>
+      <p class="sis-lead">Un pseudo, rien d'autre. Pas d'email, pas de numéro. Personne ne reçoit ton identité quand tu envoies un message.</p>
+    </div>
+
+    <form id="pseudoForm" novalidate>
+      <div class="sis-card">
+        <label class="sis-field">
+          <span class="sis-label">Ton pseudo</span>
+          <input class="sis-input" id="pseudo" name="pseudo" type="text" inputmode="latin" autocomplete="off"
+                 autocapitalize="none" spellcheck="false" placeholder="ex. vent_doux" maxlength="24" required
+                 aria-describedby="pseudoHint">
+        </label>
+        <p class="sis-hint" id="pseudoHint">3 à 24 caractères : lettres, chiffres, point ou tiret bas.</p>
+
+        <label class="sis-check">
+          <input type="checkbox" id="pseudoAck">
+          <span>Je comprends que mon pseudo est public et qu'il ne doit pas contenir mon vrai nom.</span>
+        </label>
+
+        <div class="sis-actions" style="margin-top:18px">
+          <button class="sis-btn sis-btn--block" type="submit" id="btnPseudo" disabled>
+            Créer mes 12 mots <span data-icon="arrow"></span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Étape 2 : les 12 mots -->
+  <section id="viewWords" hidden>
+    <div class="sis-steps" aria-hidden="true">
+      <span class="sis-steps__dot is-done"></span>
+      <span class="sis-steps__dot is-done"></span>
+      <span class="sis-steps__dot"></span>
+    </div>
+
+    <div class="sis-hero">
+      <p class="sis-eyebrow">Étape 2 sur 3</p>
+      <h1 class="sis-h1">Tes 12 mots.</h1>
+      <p class="sis-lead">C'est ta seule façon de retrouver ton identité si tu perds ce téléphone. Personne d'autre ne les connaît, pas même SIS.</p>
+    </div>
+
+    <div class="sis-card">
+      <ol class="sis-words" id="wordsList"></ol>
+      <div class="sis-actions" style="margin-top:16px">
+        <button class="sis-btn sis-btn--ghost" type="button" id="btnCopyWords">
+          <span data-icon="copy"></span> Copier les 12 mots
+        </button>
+        <button class="sis-btn sis-btn--quiet" type="button" id="btnChangePseudo">Changer de pseudo</button>
+      </div>
+    </div>
+
+    <div class="sis-note" style="margin-top:14px">
+      <span data-icon="alert"></span>
+      <span>Recopie-les sur du papier, dans un endroit sûr. N'en fais pas une capture d'écran : les photos traînent dans la galerie.</span>
+    </div>
+
+    <label class="sis-check">
+      <input type="checkbox" id="wordsAck">
+      <span>J'ai écrit mes 12 mots quelque part de sûr.</span>
+    </label>
+
+    <div class="sis-actions" style="margin-top:14px">
+      <button class="sis-btn sis-btn--block" type="button" id="btnWords" disabled>
+        Continuer <span data-icon="arrow"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Étape 3 : le code de vérification -->
+  <section id="viewCode" hidden>
+    <div class="sis-steps" aria-hidden="true">
+      <span class="sis-steps__dot is-done"></span>
+      <span class="sis-steps__dot is-done"></span>
+      <span class="sis-steps__dot is-done"></span>
+    </div>
+
+    <div class="sis-hero">
+      <p class="sis-eyebrow">Étape 3 sur 3</p>
+      <h1 class="sis-h1">Ton code de vérification.</h1>
+      <p class="sis-lead">Quand un ami t'ajoute, son téléphone affiche ce code. Comparez-le à voix haute : si c'est le même, vous parlez bien à la bonne personne.</p>
+    </div>
+
+    <div class="sis-card">
+      <ul class="sis-code" id="codeList"></ul>
+      <p class="sis-hint">Ce code n'est pas un secret. Il sert juste à reconnaître ton identité.</p>
+    </div>
+
+    <form id="codeForm" novalidate style="margin-top:14px">
+      <div class="sis-card">
+        <label class="sis-field">
+          <span class="sis-label">Recopie le code pour confirmer que tout est bon</span>
+          <input class="sis-input sis-code-input" id="codeInput" type="text" inputmode="latin"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="19"
+                 placeholder="XXXX XXXX XXXX XXXX" aria-describedby="codeHint">
+        </label>
+        <p class="sis-hint" id="codeHint">Les espaces et les minuscules n'ont pas d'importance.</p>
+        <div class="sis-actions" style="margin-top:16px">
+          <button class="sis-btn sis-btn--block" type="submit" id="btnCode">
+            <span data-icon="check"></span> Terminer
+          </button>
+        </div>
+        <button class="sis-btn sis-btn--quiet sis-btn--block" type="button" id="btnCodeLater" style="margin-top:6px">
+          Je vérifierai plus tard
+        </button>
+        <button class="sis-btn sis-btn--quiet sis-btn--block" type="button" id="btnBackWords">
+          Revoir mes 12 mots
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Fin -->
+  <section id="viewDone" hidden>
+    <div class="sis-hero">
+      <p class="sis-eyebrow">C'est prêt</p>
+      <h1 class="sis-h1">Ton identité est créée.</h1>
+      <p class="sis-lead">Elle est rangée dans le coffre de ce téléphone. Ton lien ne contient aucun nom, aucun email : seulement ta clé publique.</p>
+    </div>
+
+    <div class="sis-card">
+      <p class="sis-sub">Ton lien</p>
+      <code class="sis-link-box" id="doneLink"></code>
+      <div class="sis-actions" style="margin-top:14px">
+        <button class="sis-btn" type="button" id="btnDoneCopy">
+          <span data-icon="copy"></span> Copier
+        </button>
+        <a class="sis-btn sis-btn--ghost" href="ajouter.html">
+          <span data-icon="users"></span> Ajouter un ami
+        </a>
+      </div>
+    </div>
+
+    <div class="sis-card">
+      <div class="sis-qr" id="doneQr"></div>
+      <p class="sis-hint" style="text-align:center">Mets ce lien dans ta story, ou fais scanner ce QR en face à face.</p>
+    </div>
+
+    <div class="sis-actions" style="margin-top:18px">
+      <a class="sis-btn sis-btn--block" href="salons.html">
+        <span data-icon="door"></span> Créer mon premier salon
+      </a>
+    </div>
+    <a class="sis-btn sis-btn--quiet sis-btn--block" href="index.html" style="margin-top:6px">Aller à l'accueil</a>
+  </section>
+
+  <!-- Coffre inaccessible -->
+  <section id="viewLocked" hidden>
+    <div class="sis-hero">
+      <p class="sis-eyebrow">Coffre fermé</p>
+      <h1 class="sis-h1">On ne peut pas ouvrir le coffre.</h1>
+      <p class="sis-lead" id="lockedReason">Le stockage de ce téléphone ne répond pas.</p>
+    </div>
+    <div class="sis-card">
+      <p class="sis-sub">Ce que tu peux faire</p>
+      <p class="sis-hint">Ouvre SIS dans l'application installée ou dans un navigateur normal, pas en navigation privée. Si le problème reste, tes 12 mots permettent de retrouver ton identité sur un autre téléphone.</p>
+      <a class="sis-btn sis-btn--block" href="index.html" style="margin-top:14px">Retour à l'accueil</a>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+  import { createIdentity, isValidPseudo, normalizePseudo, phraseOf, contactLink } from "./sis-bundle.js";
+  import { openVault } from "./sis-vault.js";
+  import { copyText, toast, codeGroups, normalizeCodeInput } from "./sis-ui.js";
+  import { renderQrSafe } from "./sis-ui-extras.js";
+
+  const vault = openVault();
+  const $ = (id) => document.getElementById(id);
+
+  let state = null;
+  let identity = null;
+  let pendingPseudo = "";
+
+  const views = {
+    existing: $("viewExisting"),
+    pseudo: $("viewPseudo"),
+    words: $("viewWords"),
+    code: $("viewCode"),
+    done: $("viewDone"),
+    locked: $("viewLocked")
+  };
+
+  function show(name) {
+    for (const [key, node] of Object.entries(views)) node.hidden = key !== name;
+    window.scrollTo(0, 0);
+  }
+
+  function fillCodeList(host, code) {
+    host.replaceChildren(...codeGroups(code).map((group) => {
+      const li = document.createElement("li");
+      li.textContent = group;
+      return li;
+    }));
+  }
+
+  function fillWords(host, words) {
+    host.replaceChildren(...words.map((word, index) => {
+      const li = document.createElement("li");
+      const num = document.createElement("b");
+      num.textContent = String(index + 1);
+      const span = document.createElement("span");
+      span.textContent = word;
+      li.append(num, span);
+      return li;
+    }));
+  }
+
+  function paintQr(host, link) {
+    if (!host) return;
+    if (renderQrSafe(host, link)) {
+      host.hidden = false;
+    } else {
+      host.hidden = true;
+    }
+  }
+
+  async function persist(next) {
+    state = { ...state, ...next };
+    await vault.saveState(state);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Démarrage                                                         */
+  /* ---------------------------------------------------------------- */
+
+  async function boot() {
+    try {
+      state = await vault.loadState();
+    } catch (err) {
+      $("lockedReason").textContent = err.message || "Le coffre ne s'ouvre pas.";
+      show("locked");
+      return;
+    }
+
+    if (state.identity) {
+      renderExisting(state.identity);
+      show("existing");
+      return;
+    }
+    show("pseudo");
+  }
+
+  function renderExisting(stored) {
+    $("existPseudo").textContent = "@" + stored.pseudo;
+    fillCodeList($("existCode"), stored.verificationCode);
+    const link = contactLink(stored);
+    $("existLink").textContent = link;
+    paintQr($("existQr"), link);
+
+    $("btnCopyLink").addEventListener("click", async () => {
+      const ok = await copyText(link);
+      toast(ok ? "Lien copié. Colle-le dans ta story." : "Copie impossible : sélectionne le lien à la main.", ok ? "ok" : "err");
+    });
+
+    $("btnRestart").addEventListener("click", async () => {
+      const sure = window.confirm("Créer une autre identité ? L'ancienne et ses contacts seront effacés de ce téléphone.");
+      if (!sure) return;
+      await vault.clear();
+      state = null;
+      $("backLink").hidden = false;
+      show("pseudo");
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Étape 1 : pseudo                                                  */
+  /* ---------------------------------------------------------------- */
+
+  const pseudoInput = $("pseudo");
+  const pseudoAck = $("pseudoAck");
+  const pseudoBtn = $("btnPseudo");
+  const pseudoHint = $("pseudoHint");
+
+  function refreshPseudo() {
+    const value = normalizePseudo(pseudoInput.value);
+    const valid = isValidPseudo(value);
+    if (!pseudoInput.value.trim()) {
+      pseudoHint.textContent = "3 à 24 caractères : lettres, chiffres, point ou tiret bas.";
+      pseudoHint.className = "sis-hint";
+    } else if (!valid) {
+      pseudoHint.textContent = "Ce pseudo n'est pas valide. Utilise 3 à 24 lettres, chiffres, . ou _ (sans espace).";
+      pseudoHint.className = "sis-hint sis-hint--err";
+    } else {
+      pseudoHint.textContent = "Ton pseudo SIS sera @" + value;
+      pseudoHint.className = "sis-hint sis-hint--ok";
+    }
+    pseudoInput.setAttribute("aria-invalid", valid || !pseudoInput.value.trim() ? "false" : "true");
+    pseudoBtn.disabled = !(valid && pseudoAck.checked);
+  }
+
+  pseudoInput.addEventListener("input", refreshPseudo);
+  pseudoAck.addEventListener("change", refreshPseudo);
+
+  $("pseudoForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = normalizePseudo(pseudoInput.value);
+    if (!isValidPseudo(value) || !pseudoAck.checked) {
+      refreshPseudo();
+      return;
+    }
+    pendingPseudo = value;
+    identity = createIdentity(value);
+    fillWords($("wordsList"), phraseOf(identity));
+    $("wordsAck").checked = false;
+    $("btnWords").disabled = true;
+    show("words");
+  });
+
+  /* ---------------------------------------------------------------- */
+  /* Étape 2 : les 12 mots                                             */
+  /* ---------------------------------------------------------------- */
+
+  $("wordsAck").addEventListener("change", (event) => {
+    $("btnWords").disabled = !event.target.checked;
+  });
+
+  $("btnCopyWords").addEventListener("click", async () => {
+    const ok = await copyText(phraseOf(identity).join(" "));
+    toast(ok ? "12 mots copiés. Range-les dans un endroit sûr." : "Copie impossible : recopie-les à la main.", ok ? "ok" : "err");
+  });
+
+  $("btnChangePseudo").addEventListener("click", () => {
+    identity = null;
+    pendingPseudo = "";
+    $("wordsAck").checked = false;
+    $("btnWords").disabled = true;
+    show("pseudo");
+    setTimeout(() => pseudoInput.focus(), 120);
+  });
+
+  $("btnBackWords").addEventListener("click", () => show("words"));
+
+  $("btnWords").addEventListener("click", () => {
+    fillCodeList($("codeList"), identity.verificationCode);
+    $("codeInput").value = "";
+    $("codeHint").className = "sis-hint";
+    $("codeHint").textContent = "Les espaces et les minuscules n'ont pas d'importance.";
+    show("code");
+    setTimeout(() => $("codeInput").focus(), 120);
+  });
+
+  /* ---------------------------------------------------------------- */
+  /* Étape 3 : le code                                                 */
+  /* ---------------------------------------------------------------- */
+
+  async function finish(message) {
+    try {
+      await persist({ identity });
+    } catch (err) {
+      toast(err.message || "Impossible d'enregistrer l'identité.", "err");
+      return;
+    }
+    const link = contactLink(identity);
+    $("doneLink").textContent = link;
+    paintQr($("doneQr"), link);
+    $("btnDoneCopy").onclick = async () => {
+      const ok = await copyText(link);
+      toast(ok ? "Lien copié." : "Copie impossible : sélectionne le lien à la main.", ok ? "ok" : "err");
+    };
+    show("done");
+    if (message) toast(message);
+  }
+
+  $("codeForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const typed = normalizeCodeInput($("codeInput").value);
+    const expected = normalizeCodeInput(identity.verificationCode);
+    if (!typed) {
+      $("codeHint").className = "sis-hint sis-hint--err";
+      $("codeHint").textContent = "Tape le code affiché au-dessus.";
+      return;
+    }
+    if (typed !== expected) {
+      $("codeHint").className = "sis-hint sis-hint--err";
+      $("codeHint").textContent = "Ce n'est pas le bon code. Vérifie les 16 caractères affichés.";
+      $("codeInput").setAttribute("aria-invalid", "true");
+      return;
+    }
+    $("codeInput").setAttribute("aria-invalid", "false");
+    await finish("Code vérifié. Ton identité est prête.");
+  });
+
+  $("btnCodeLater").addEventListener("click", () => finish("C'est noté. Tu pourras vérifier le code plus tard dans Mon identité."));
+
+  boot();
+</script>
+</body>
+</html>

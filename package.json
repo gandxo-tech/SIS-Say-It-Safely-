@@ -10,7 +10,8 @@
     "cap:sync": "npm run build:www && cap sync android",
     "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug",
     "start": "node server.js",
-    "test:rules": "npm install --no-save firebase-tools @firebase/rules-unit-testing firebase && firebase emulators:exec --project demo-sis --only firestore \"node --test rules.test.mjs\""
+    "test:rules": "npm install --no-save firebase-tools @firebase/rules-unit-testing firebase && firebase emulators:exec --project demo-sis --only firestore \"node --test rules.test.mjs\"",
+    "build:bundle": "node scripts/build-bundle.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.6.10",
@@ -19,6 +20,12 @@
     "@capacitor/core": "7.6.10",
     "@capacitor/filesystem": "7.1.9",
     "@capacitor/share": "7.0.4",
-    "express": "^4.21.2"
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "express": "^4.21.2",
+    "qrcode-generator": "^1.5.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
   }
 }

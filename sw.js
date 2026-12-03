@@ -1,4 +1,4 @@
-const CACHE_NAME = "sis-cache-v31"; // change la version pour forcer la mise à jour chez tout le monde
+const CACHE_NAME = "sis-cache-v32"; // change la version pour forcer la mise à jour chez tout le monde
 const urlsToCache = [
   "index.html",
   "classement.html",
@@ -12,11 +12,19 @@ const urlsToCache = [
   "share-canvas.js",
   "share-export.js",
   "sis-cache.js",
+  "sis-bundle.js",
+  "sis-ui.js",
+  "sis-ui-extras.js",
+  "sis-vault.js",
+  "sis-ui.css",
   "leaderboard-sync.js",
   "firebase-config.js",
   "geo-country.js",
   "theme.js",
   "avis.html",
+  "demarrer.html",
+  "ajouter.html",
+  "salons.html",
   "conditions.html",
   "politiques.html",
   "propos.html",
