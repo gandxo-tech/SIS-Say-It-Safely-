@@ -29,7 +29,10 @@ import {
   matchesShortCode,
   splitSecret,
   combineShares,
-  fromBase64Url
+  fromBase64Url,
+  PUBLIC_ORIGIN,
+  storyLink,
+  pseudoFromInput
 } from "./sis-identity.js";
 
 test("la liste de mots contient 256 mots uniques", () => {
@@ -191,4 +194,29 @@ test("récupération par 2 amis sur 3", () => {
   const restored = identityFromShares([shares[0], shares[2]], "awa_cotonou");
   assert.equal(restored.edPub, awa.edPub);
   assert.equal(restored.verificationCode, awa.verificationCode);
+});
+
+test("le lien de story ne contient que le pseudo", () => {
+  assert.equal(storyLink("gandxo"), `${PUBLIC_ORIGIN}/?to=gandxo`);
+  assert.equal(storyLink("@Gandxo"), `${PUBLIC_ORIGIN}/?to=gandxo`);
+  assert.equal(storyLink("gandxo", "https://sis.app/"), "https://sis.app/?to=gandxo");
+  assert.throws(() => storyLink("vent.doux"), /Pseudo invalide/);
+});
+
+test("on peut coller un lien complet à la place du pseudo", () => {
+  assert.equal(pseudoFromInput("gandxo"), "gandxo");
+  assert.equal(pseudoFromInput("  @Gandxo "), "gandxo");
+  assert.equal(pseudoFromInput(`${PUBLIC_ORIGIN}/?to=gandxo`), "gandxo");
+  assert.equal(pseudoFromInput("https://exemple.test/?user=Awa_Cotonou#x"), "awa_cotonou");
+  assert.equal(pseudoFromInput("https://exemple.test/to/vent_doux"), "vent_doux");
+  assert.equal(pseudoFromInput("https://sis.app/?to=@gandxo"), "gandxo");
+});
+
+test("une entrée sans pseudo valide ne passe pas", () => {
+  assert.equal(pseudoFromInput(""), "");
+  assert.equal(pseudoFromInput("ab"), "");
+  assert.equal(pseudoFromInput("vent.doux"), "");
+  assert.equal(pseudoFromInput("sis.app/#i=abc&e=def&n=gandxo"), "");
+  assert.equal(pseudoFromInput("https://exemple.test/?to="), "");
+  assert.equal(pseudoFromInput("https://exemple.test/?to=" + "x".repeat(21)), "");
 });

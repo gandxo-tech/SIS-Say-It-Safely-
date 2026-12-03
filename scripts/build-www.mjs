@@ -36,6 +36,7 @@ const SCRIPTS = [
   "sis-ui.js",
   "sis-ui-extras.js",
   "sis-vault.js",
+  "sis-account.js",
   "bottom-nav.js",
   "leaderboard-utils.js",
   "leaderboard-sync.js",

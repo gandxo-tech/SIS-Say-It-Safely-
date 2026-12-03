@@ -25,7 +25,7 @@
   <div class="sis-hero">
     <p class="sis-eyebrow">Sans email, sans numéro</p>
     <h1 class="sis-h1">Ajoute quelqu'un.</h1>
-    <p class="sis-lead">Par le lien de sa story, ou en scannant son QR si vous êtes face à face. Rien ne part vers un serveur : tout se passe sur ton téléphone.</p>
+    <p class="sis-lead">Par le lien de sa story, ou en scannant son QR si vous êtes face à face. Un lien de story suffit : il contient le pseudo, pas les clés.</p>
   </div>
 
   <div id="needIdentity" hidden>
@@ -52,9 +52,9 @@
         <div class="sis-card">
           <label class="sis-field">
             <span class="sis-label">Colle le lien SIS qu'on t'a envoyé</span>
-            <textarea class="sis-textarea" id="linkInput" placeholder="https://sis.app/#i=...&amp;e=...&amp;n=..." spellcheck="false" autocapitalize="none"></textarea>
+            <textarea class="sis-textarea" id="linkInput" placeholder="https://sis-say-it-safely-pi.vercel.app/?to=gandxo" spellcheck="false" autocapitalize="none"></textarea>
           </label>
-          <p class="sis-hint" id="linkHint">Le lien commence après le # : cette partie ne quitte jamais ton téléphone.</p>
+          <p class="sis-hint" id="linkHint">Un lien de story (…?to=pseudo) ou un lien d'ajout avec clés : les deux marchent.</p>
           <div class="sis-actions" style="margin-top:14px">
             <button class="sis-btn sis-btn--block" type="submit">
               <span data-icon="scan"></span> Vérifier le lien
@@ -66,9 +66,12 @@
       <div class="sis-card" id="foundCard" hidden>
         <p class="sis-eyebrow">Personne trouvée</p>
         <p class="sis-h2" id="foundPseudo">—</p>
-        <p class="sis-sub" style="margin-top:2px">Code de vérification</p>
-        <ul class="sis-code" id="foundCode"></ul>
-        <p class="sis-hint">Demande-lui de te lire son code à voix haute. S'il est différent, n'ajoute pas ce contact.</p>
+        <div id="foundCodeBlock">
+          <p class="sis-sub" style="margin-top:2px">Code de vérification</p>
+          <ul class="sis-code" id="foundCode"></ul>
+          <p class="sis-hint">Demande-lui de te lire son code à voix haute. S'il est différent, n'ajoute pas ce contact.</p>
+        </div>
+        <p class="sis-hint" id="foundNoKeys" hidden>Ce lien ne contient pas de clés. Tu peux écrire à ce pseudo : les clés s'échangent au premier message.</p>
         <div class="sis-actions" style="margin-top:14px">
           <button class="sis-btn" type="button" id="btnAddFound">
             <span data-icon="plus"></span> Ajouter
@@ -117,6 +120,9 @@
     parseContactLink,
     isContactLink,
     contactLink,
+    storyLink,
+    PUBLIC_ORIGIN,
+    pseudoFromInput,
     scanImage,
     startCameraScan,
     canScan
@@ -129,6 +135,16 @@
   let state = null;
   let found = null;
   let stopCamera = null;
+
+  // Lien de story d'un contact, même si son pseudo vient d'une ancienne
+  // identité (point, majuscule…) : on ne laisse pas un bouton mort.
+  function storyLinkOf(pseudo) {
+    try {
+      return storyLink(pseudo);
+    } catch (e) {
+      return `${PUBLIC_ORIGIN}/?to=${encodeURIComponent(pseudo)}`;
+    }
+  }
 
   function showTab(which) {
     const isLink = which === "link";
@@ -165,25 +181,39 @@
       setLinkHint("Colle d'abord le lien.", "err");
       return null;
     }
-    if (!isContactLink(value)) {
-      setLinkHint("Ce texte ne contient pas de lien SIS. Vérifie que tu as copié le lien en entier.", "err");
-      $("foundCard").hidden = true;
+
+    // Lien d'ajout (clés incluses, après le #) : le plus précis.
+    if (isContactLink(value)) {
+      try {
+        const contact = parseContactLink(value);
+        setLinkHint("Lien d'ajout reconnu, avec ses clés.", "ok");
+        showFound({ ...contact, via: "link" });
+        return contact;
+      } catch (err) {
+        setLinkHint(err.message || "Lien incomplet.", "err");
+        return null;
+      }
+    }
+
+    // Lien de story (…/?to=pseudo) : pas de clés, mais on sait à qui écrire.
+    const pseudo = pseudoFromInput(value);
+    if (pseudo) {
+      setLinkHint("Lien de story reconnu : tu peux écrire à @" + pseudo + ".", "ok");
+      showFound({ pseudo, via: "story" });
       return null;
     }
-    try {
-      const contact = parseContactLink(value);
-      setLinkHint("Lien reconnu.", "ok");
-      showFound(contact);
-      return contact;
-    } catch (err) {
-      setLinkHint(err.message || "Lien incomplet.", "err");
-      return null;
-    }
+
+    setLinkHint("Aucun lien SIS ici. Vérifie que tu as copié le lien en entier, ou tape simplement le pseudo.", "err");
+    $("foundCard").hidden = true;
+    return null;
   }
 
   function showFound(contact) {
     found = contact;
     $("foundPseudo").textContent = "@" + contact.pseudo;
+    const hasKeys = Boolean(contact.verificationCode);
+    $("foundCodeBlock").hidden = !hasKeys;
+    $("foundNoKeys").hidden = hasKeys;
     $("foundCode").replaceChildren(...codeGroups(contact.verificationCode).map((group) => {
       const li = document.createElement("li");
       li.textContent = group;
@@ -206,7 +236,7 @@
     found = null;
     $("foundCard").hidden = true;
     $("linkInput").value = "";
-    setLinkHint("Le lien commence après le # : cette partie ne quitte jamais ton téléphone.");
+    setLinkHint("Un lien de story (…?to=pseudo) ou un lien d'ajout avec clés : les deux marchent.");
   });
 
   $("btnAddFound").addEventListener("click", addFound);
@@ -289,17 +319,20 @@
       iconBox.append(icon("users", 19));
       const text = h("span", { class: "sis-row__text" },
         h("span", { class: "sis-row__title", text: "@" + contact.pseudo }),
-        h("span", { class: "sis-row__meta", text: "Code " + contact.verificationCode })
+        h("span", {
+          class: "sis-row__meta",
+          text: contact.verificationCode ? "Code " + contact.verificationCode : "Lien de story"
+        })
       );
       const copy = h("button", { class: "sis-btn sis-btn--quiet", type: "button", "aria-label": "Copier le lien de @" + contact.pseudo });
       copy.append(icon("copy", 18));
       copy.addEventListener("click", async (event) => {
         event.stopPropagation();
-        const ok = await copyText(contactLink({
-          pseudo: contact.pseudo,
-          xPub: contact.xPub,
-          edPub: contact.edPub
-        }));
+        const ok = await copyText(
+          contact.xPub && contact.edPub
+            ? contactLink({ pseudo: contact.pseudo, xPub: contact.xPub, edPub: contact.edPub })
+            : storyLinkOf(contact.pseudo)
+        );
         toast(ok ? "Lien copié." : "Copie impossible.", ok ? "ok" : "err");
       });
       const del = h("button", { class: "sis-btn sis-btn--quiet", type: "button", "aria-label": "Retirer @" + contact.pseudo });

@@ -24,6 +24,53 @@
 
 <main class="sis-wrap">
 
+  <!-- Étape 0 : ce que fait SIS, en trois points -->
+  <section id="viewIntro" hidden>
+    <div class="sis-hero">
+      <p class="sis-eyebrow">SIS · Say it safely</p>
+      <h1 class="sis-h1">Un chat anonyme.</h1>
+      <p class="sis-lead">On t'écrit sans compte, sans email, sans numéro. Ton lien ouvre une page d'envoi : le message arrive dans ta boîte, et personne ne sait qui l'a écrit.</p>
+    </div>
+
+    <div class="sis-card">
+      <div class="sis-stack">
+        <div class="sis-row">
+          <span class="sis-row__icon" data-icon="eye"></span>
+          <span class="sis-row__text">
+            <span class="sis-row__title">Personne ne voit qui écrit</span>
+            <span class="sis-row__meta">Pas de compte, pas d'adresse, pas de numéro à donner.</span>
+          </span>
+        </div>
+        <div class="sis-row">
+          <span class="sis-row__icon" data-icon="link"></span>
+          <span class="sis-row__text">
+            <span class="sis-row__title">Un seul lien à partager</span>
+            <span class="sis-row__meta">Tu le mets en bio ou en story. Il ouvre ta page d'envoi.</span>
+          </span>
+        </div>
+        <div class="sis-row">
+          <span class="sis-row__icon" data-icon="lock"></span>
+          <span class="sis-row__text">
+            <span class="sis-row__title">Toi seul ouvres ta boîte</span>
+            <span class="sis-row__meta">Tes clés restent sur ce téléphone, jamais sur un serveur.</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sis-note" style="margin-top:14px">
+      <span data-icon="info"></span>
+      <span>Trois étapes : un pseudo, douze mots de secours, un code de vérification. Ensuite, tu es dans le chat.</span>
+    </div>
+
+    <div class="sis-actions" style="margin-top:18px">
+      <button class="sis-btn sis-btn--block" type="button" id="btnIntroStart">
+        Créer mon lien <span data-icon="arrow"></span>
+      </button>
+    </div>
+    <p class="sis-hint" style="text-align:center">Rien à installer : SIS marche dans le navigateur.</p>
+  </section>
+
   <!-- Une identité existe déjà sur ce téléphone -->
   <section id="viewExisting" hidden>
     <div class="sis-hero">
@@ -46,13 +93,22 @@
         <div>
           <p class="sis-sub">Ton lien à mettre dans ta story</p>
           <code class="sis-link-box" id="existLink"></code>
+          <p class="sis-hint">C'est par ce lien qu'on t'écrit : il ouvre ta page d'envoi anonyme.</p>
         </div>
         <div class="sis-actions">
-          <button class="sis-btn" type="button" id="btnCopyLink">
+          <a class="sis-btn" href="voir.html">
+            <span data-icon="inbox"></span> Ouvrir le chat
+          </a>
+          <button class="sis-btn sis-btn--ghost" type="button" id="btnCopyLink">
             <span data-icon="copy"></span> Copier mon lien
           </button>
-          <a class="sis-btn sis-btn--ghost" href="salons.html">
+        </div>
+        <div class="sis-actions">
+          <a class="sis-btn sis-btn--quiet" href="salons.html">
             <span data-icon="door"></span> Mes salons
+          </a>
+          <a class="sis-btn sis-btn--quiet" href="ajouter.html">
+            <span data-icon="users"></span> Ajouter un ami
           </a>
         </div>
       </div>
@@ -82,18 +138,18 @@
     <div class="sis-hero">
       <p class="sis-eyebrow">Étape 1 sur 3</p>
       <h1 class="sis-h1">Choisis un pseudo.</h1>
-      <p class="sis-lead">Un pseudo, rien d'autre. Pas d'email, pas de numéro. Personne ne reçoit ton identité quand tu envoies un message.</p>
+      <p class="sis-lead">Choisis un pseudo, ou colle le lien SIS que tu utilises déjà. Pas d'email, pas de numéro : personne ne reçoit ton identité quand tu envoies un message.</p>
     </div>
 
     <form id="pseudoForm" novalidate>
       <div class="sis-card">
         <label class="sis-field">
-          <span class="sis-label">Ton pseudo</span>
+          <span class="sis-label">Ton pseudo, ou ton lien SIS</span>
           <input class="sis-input" id="pseudo" name="pseudo" type="text" inputmode="latin" autocomplete="off"
-                 autocapitalize="none" spellcheck="false" placeholder="ex. vent_doux" maxlength="24" required
+                 autocapitalize="none" spellcheck="false" placeholder="gandxo ou …/?to=gandxo" maxlength="120" required
                  aria-describedby="pseudoHint">
         </label>
-        <p class="sis-hint" id="pseudoHint">3 à 24 caractères : lettres, chiffres, point ou tiret bas.</p>
+        <p class="sis-hint" id="pseudoHint">Colle ton lien (…?to=gandxo) : SIS reprend le pseudo. Sinon 3 à 20 lettres minuscules, chiffres ou tiret bas.</p>
 
         <label class="sis-check">
           <input type="checkbox" id="pseudoAck">
@@ -198,7 +254,7 @@
     <div class="sis-hero">
       <p class="sis-eyebrow">C'est prêt</p>
       <h1 class="sis-h1">Ton identité est créée.</h1>
-      <p class="sis-lead">Elle est rangée dans le coffre de ce téléphone. Ton lien ne contient aucun nom, aucun email : seulement ta clé publique.</p>
+      <p class="sis-lead">Elle est rangée dans le coffre de ce téléphone. Ton lien ne contient aucun nom, aucun email : seulement ton pseudo.</p>
     </div>
 
     <div class="sis-card">
@@ -216,12 +272,20 @@
 
     <div class="sis-card">
       <div class="sis-qr" id="doneQr"></div>
-      <p class="sis-hint" style="text-align:center">Mets ce lien dans ta story, ou fais scanner ce QR en face à face.</p>
+      <p class="sis-hint" style="text-align:center">Qui scanne ce QR arrive directement sur ta page d'envoi anonyme.</p>
     </div>
 
     <div class="sis-actions" style="margin-top:18px">
-      <a class="sis-btn sis-btn--block" href="salons.html">
-        <span data-icon="door"></span> Créer mon premier salon
+      <a class="sis-btn sis-btn--block" href="voir.html">
+        <span data-icon="inbox"></span> Ouvrir le chat
+      </a>
+    </div>
+    <div class="sis-actions" style="margin-top:10px">
+      <a class="sis-btn sis-btn--ghost" href="salons.html">
+        <span data-icon="door"></span> Créer un salon
+      </a>
+      <a class="sis-btn sis-btn--ghost" href="ajouter.html">
+        <span data-icon="users"></span> Ajouter un ami
       </a>
     </div>
     <a class="sis-btn sis-btn--quiet sis-btn--block" href="index.html" style="margin-top:6px">Aller à l'accueil</a>
@@ -244,7 +308,7 @@
 </main>
 
 <script type="module">
-  import { createIdentity, isValidPseudo, normalizePseudo, phraseOf, contactLink } from "./sis-bundle.js";
+  import { createIdentity, phraseOf, storyLink, pseudoFromInput, PUBLIC_ORIGIN } from "./sis-bundle.js";
   import { openVault } from "./sis-vault.js";
   import { copyText, toast, codeGroups, normalizeCodeInput } from "./sis-ui.js";
   import { renderQrSafe } from "./sis-ui-extras.js";
@@ -257,6 +321,7 @@
   let pendingPseudo = "";
 
   const views = {
+    intro: $("viewIntro"),
     existing: $("viewExisting"),
     pseudo: $("viewPseudo"),
     words: $("viewWords"),
@@ -299,6 +364,16 @@
     }
   }
 
+  // Lien de story, même pour une identité créée avant la règle de pseudo
+  // actuelle : on ne casse jamais l'affichage du lien d'un ancien user.
+  function storyLinkSafe(pseudo) {
+    try {
+      return storyLink(pseudo);
+    } catch (e) {
+      return `${PUBLIC_ORIGIN}/?to=${encodeURIComponent(pseudo)}`;
+    }
+  }
+
   async function persist(next) {
     state = { ...state, ...next };
     await vault.saveState(state);
@@ -322,13 +397,13 @@
       show("existing");
       return;
     }
-    show("pseudo");
+    show("intro");
   }
 
   function renderExisting(stored) {
     $("existPseudo").textContent = "@" + stored.pseudo;
     fillCodeList($("existCode"), stored.verificationCode);
-    const link = contactLink(stored);
+    const link = storyLinkSafe(stored.pseudo);
     $("existLink").textContent = link;
     paintQr($("existQr"), link);
 
@@ -348,7 +423,16 @@
   }
 
   /* ---------------------------------------------------------------- */
-  /* Étape 1 : pseudo                                                  */
+  /* Étape 0 : présentation                                          */
+  /* ---------------------------------------------------------------- */
+
+  $("btnIntroStart").addEventListener("click", () => {
+    show("pseudo");
+    setTimeout(() => $("pseudo").focus(), 140);
+  });
+
+  /* ---------------------------------------------------------------- */
+  /* Étape 1 : pseudo ou lien                                          */
   /* ---------------------------------------------------------------- */
 
   const pseudoInput = $("pseudo");
@@ -357,19 +441,20 @@
   const pseudoHint = $("pseudoHint");
 
   function refreshPseudo() {
-    const value = normalizePseudo(pseudoInput.value);
-    const valid = isValidPseudo(value);
-    if (!pseudoInput.value.trim()) {
-      pseudoHint.textContent = "3 à 24 caractères : lettres, chiffres, point ou tiret bas.";
+    const raw = pseudoInput.value.trim();
+    const value = pseudoFromInput(raw);
+    const valid = Boolean(value);
+    if (!raw) {
+      pseudoHint.textContent = "Colle ton lien (…?to=gandxo) : SIS reprend le pseudo. Sinon 3 à 20 lettres minuscules, chiffres ou tiret bas.";
       pseudoHint.className = "sis-hint";
     } else if (!valid) {
-      pseudoHint.textContent = "Ce pseudo n'est pas valide. Utilise 3 à 24 lettres, chiffres, . ou _ (sans espace).";
+      pseudoHint.textContent = "Aucun pseudo valide ici. Colle le lien complet (…/?to=ton_pseudo), ou tape 3 à 20 lettres minuscules, chiffres ou tiret bas.";
       pseudoHint.className = "sis-hint sis-hint--err";
     } else {
-      pseudoHint.textContent = "Ton pseudo SIS sera @" + value;
+      pseudoHint.textContent = "Ton lien sera " + storyLink(value) + " (pseudo @" + value + ")";
       pseudoHint.className = "sis-hint sis-hint--ok";
     }
-    pseudoInput.setAttribute("aria-invalid", valid || !pseudoInput.value.trim() ? "false" : "true");
+    pseudoInput.setAttribute("aria-invalid", !valid && raw ? "true" : "false");
     pseudoBtn.disabled = !(valid && pseudoAck.checked);
   }
 
@@ -378,8 +463,8 @@
 
   $("pseudoForm").addEventListener("submit", (event) => {
     event.preventDefault();
-    const value = normalizePseudo(pseudoInput.value);
-    if (!isValidPseudo(value) || !pseudoAck.checked) {
+    const value = pseudoFromInput(pseudoInput.value);
+    if (!value || !pseudoAck.checked) {
       refreshPseudo();
       return;
     }
@@ -435,7 +520,7 @@
       toast(err.message || "Impossible d'enregistrer l'identité.", "err");
       return;
     }
-    const link = contactLink(identity);
+    const link = storyLinkSafe(identity.pseudo);
     $("doneLink").textContent = link;
     paintQr($("doneQr"), link);
     $("btnDoneCopy").onclick = async () => {

@@ -184,12 +184,16 @@ export function verificationCodeFromKeys(edPub, xPub) {
   return [hex.slice(0, 4), hex.slice(4, 8), hex.slice(8, 12), hex.slice(12, 16)].join(" ");
 }
 
+// Même règle que l'annuaire de SIS (Firestore `usernames`) : 3 à 20
+// caractères, lettres minuscules, chiffres et tiret bas. Un pseudo plus
+// exotique ne pourrait pas être réservé côté base, donc l'inscription
+// échouerait après coup — on refuse avant.
 export function normalizePseudo(pseudo) {
-  return String(pseudo || "").trim().toLowerCase();
+  return String(pseudo || "").trim().replace(/^@+/, "").toLowerCase();
 }
 
 export function isValidPseudo(pseudo) {
-  return /^[a-z0-9_.]{3,24}$/.test(normalizePseudo(pseudo));
+  return /^[a-z0-9_]{3,20}$/.test(normalizePseudo(pseudo));
 }
 
 function buildIdentity(pseudo, seed) {
@@ -274,6 +278,52 @@ export function contactLink(identity, base = LINK_BASE) {
     v: String(IDENTITY_VERSION)
   });
   return `${base}#${params.toString()}`;
+}
+
+// Lien public de story : c'est celui que l'user met en bio (« …/?to=gandxo »).
+// Il ne contient AUCUNE clé, seulement le pseudo : la page d'envoi s'ouvre
+// directement et le message part sans révéler qui écrit. C'est aussi par ce
+// lien qu'on demande quelque chose à quelqu'un.
+export const PUBLIC_ORIGIN = "https://sis-say-it-safely-pi.vercel.app";
+
+export function storyLink(pseudo, origin = PUBLIC_ORIGIN) {
+  const clean = normalizePseudo(pseudo);
+  if (!isValidPseudo(clean)) throw new Error("Pseudo invalide");
+  return `${String(origin).replace(/\/+$/, "")}/?to=${encodeURIComponent(clean)}`;
+}
+
+// Lit ce que l'user colle : « gandxo », « @gandxo » ou le lien complet
+// « https://…/?to=gandxo ». Renvoie "" quand aucun pseudo valide n'en sort.
+export function pseudoFromInput(input) {
+  const text = String(input || "").trim();
+  if (!text) return "";
+
+  const looksLikeLink = /^https?:\/\//i.test(text) || /[?&](to|user|pseudo)=/i.test(text) || /\/to\//i.test(text);
+  if (!looksLikeLink) {
+    const clean = normalizePseudo(text);
+    return isValidPseudo(clean) ? clean : "";
+  }
+
+  let candidate = "";
+  try {
+    const url = new URL(text, PUBLIC_ORIGIN);
+    candidate =
+      url.searchParams.get("to") ||
+      url.searchParams.get("user") ||
+      url.searchParams.get("pseudo") ||
+      (url.pathname.startsWith("/to/") ? url.pathname.slice(4) : "");
+  } catch (e) {
+    const match = text.match(/(?:[?&](?:to|user|pseudo)=|\/to\/)([^&#\s]+)/i);
+    candidate = match ? match[1] : "";
+  }
+
+  try {
+    candidate = decodeURIComponent(candidate);
+  } catch (e) {
+    // texte déjà décodé : on garde la valeur brute
+  }
+  const clean = normalizePseudo(candidate);
+  return isValidPseudo(clean) ? clean : "";
 }
 
 function parseFragment(input) {

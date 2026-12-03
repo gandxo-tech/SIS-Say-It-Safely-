@@ -446,8 +446,8 @@
           </svg>
         </div>
         <div class="copy">
-          <h2>Dis tout, sans laisser de trace</h2>
-          <p>Crée ton lien SIS en 30 secondes. Tes contacts t'écrivent sans compte, et aucune identité n'est jamais enregistrée.</p>
+          <h2>SIS, c'est un chat anonyme</h2>
+          <p>On t'écrit sans compte, sans email, sans numéro. Tu partages ton lien, les messages arrivent dans ta boîte, et personne ne sait qui a écrit.</p>
         </div>
       </article>
 
@@ -641,12 +641,18 @@
         </div>
         <input type="file" id="photoFile" accept="image/*" hidden>
         <button class="link-btn" id="photoRemove" type="button" hidden>Retirer la photo</button>
-        <div>
+        <div id="pseudoBlock">
           <label class="label" for="pseudo">PSEUDO</label>
           <div class="pseudo-wrap"><span class="at">@</span>
             <input class="field" id="pseudo" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ton_pseudo">
           </div>
           <p id="pseudoMsg" class="msg" role="status">3 à 20 caractères : lettres minuscules, chiffres et _</p>
+        </div>
+        <div class="card" id="sisSetupNote" style="padding:14px" hidden>
+          <p class="label">TON IDENTITÉ SIS</p>
+          <p id="sisSetupPseudo" style="font:800 20px 'Space Grotesk', sans-serif; margin-top:2px">@…</p>
+          <p id="sisSetupLink" class="muted" style="word-break:break-all;font-size:13px;margin-top:2px"></p>
+          <p class="muted" style="font-size:13px;margin-top:8px">Aucun pseudo à choisir : il vient de ton identité SIS. L'ancien compte est effacé de la base avant cette réinscription.</p>
         </div>
         <div class="card" style="padding:14px"><p class="label">TON LIEN</p><p id="linkPreview" style="word-break:break-all;font-weight:600;margin-top:4px">…</p></div>
         <div class="progress" id="upProg" hidden><i id="upBar"></i></div>
@@ -654,6 +660,29 @@
         <p id="setupMsg" class="msg err" role="alert"></p>
         <button class="link-btn" id="setupLogout" type="button">Utiliser un autre compte</button>
       </form>
+    </div>
+  </section>
+
+  <!-- Reprise : un ancien compte existe, l'identité SIS est déjà sur le téléphone -->
+  <section id="s-reprise" class="screen">
+    <div class="hero-sm" style="padding-bottom:32px">
+      <svg class="logo"><use href="#logo"/></svg>
+      <h1>Bon retour</h1>
+      <p>Ton identité SIS est déjà sur ce téléphone. Tu n'as pas de pseudo à choisir.</p>
+    </div>
+    <div class="panel">
+      <div class="card stack">
+        <p class="label">TON IDENTITÉ SIS</p>
+        <p id="reprisePseudo" style="font:800 22px 'Space Grotesk', sans-serif">@…</p>
+        <p id="repriseLink" class="muted" style="word-break:break-all;font-size:13px"></p>
+        <p id="repriseExplain" class="muted" style="font-size:13.5px"></p>
+        <button class="btn" id="repriseGo" type="button">
+          <svg class="ic"><use href="#i-check"/></svg>
+          <span id="repriseGoLabel">Reprendre avec mon identité SIS</span>
+        </button>
+        <p id="repriseMsg" class="msg" role="status"></p>
+        <button class="btn alt" id="repriseKeep" type="button">Garder mon ancien profil</button>
+      </div>
     </div>
   </section>
 
@@ -860,6 +889,8 @@
     canvasToPngFile
   } from "./share-canvas.js";
   import { exportImage, isNativeApp } from "./share-export.js";
+  import { openVault } from "./sis-vault.js";
+  import { purgeAccountForReregister } from "./sis-account.js";
 
   window.__sisReady = true;
   mountBottomNav("profil", { hidden: true });
@@ -873,9 +904,9 @@
   const CLOUD = CLOUDINARY_CLOUD_NAME, PRESET = CLOUDINARY_UPLOAD_PRESET;
   const PSEUDO_RE = /^[a-z0-9_]{3,20}$/;
   const RESERVED = ["admin", "administrateur", "sis", "support", "moderateur", "officiel", "official", "root", "system", "null", "undefined"];
-  const SCREENS = ["s-splash", "s-onboarding", "s-auth", "s-verify", "s-setup", "s-home"];
+  const SCREENS = ["s-splash", "s-onboarding", "s-auth", "s-verify", "s-setup", "s-reprise", "s-home"];
 
-  let currentUser = null, profile = null, photoBlob = null;
+  let currentUser = null, profile = null, photoBlob = null, sisIdentity = null;
 
   // Icône SVG issue du sprite de la page (aucun emoji dans l'interface)
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -1236,8 +1267,84 @@
     show("s-splash"); splashError("");
     try { profile = await loadProfile(user); }
     catch (e) { console.error(e); splashError("Impossible de charger ton profil. Vérifie ta connexion."); return; }
+
+    sisIdentity = await loadSisIdentity();
+    // Un ancien compte existe encore et l'identité SIS en porte une autre :
+    // l'user choisit de reprendre. Aucun pseudo à retaper.
+    if (profile && sisIdentity && profile.username !== sisIdentity.pseudo) {
+      enterReprise(profile);
+      return;
+    }
     if (profile) enterHome(); else enterSetup();
   }
+
+  // ---------- Identité SIS locale ----------
+  // Le chat est lié à SIS : l'identité anonyme (coffre du téléphone) donne le
+  // pseudo. Quand elle est là, l'inscription ne redemande rien.
+  const vault = openVault();
+  async function loadSisIdentity() {
+    try {
+      const saved = await vault.loadState();
+      const identity = saved && saved.identity;
+      const pseudo = String((identity && identity.pseudo) || "").toLowerCase();
+      if (!identity || !PSEUDO_RE.test(pseudo)) return null;
+      return { ...identity, pseudo };
+    } catch (e) {
+      console.warn("Identité SIS illisible :", e);
+      return null;
+    }
+  }
+
+  // Suppression côté base, dans l'ordre voulu : le compte d'abord, puis les
+  // entrées publiques (annuaire + classement). L'API vient du module testé
+  // sis-account.js ; ici on lui branche Firestore.
+  const firestorePurgeApi = {
+    deleteUserDoc: (uid) => writeBatch(db).delete(doc(db, "users", uid)).commit(),
+    async deletePseudoDocs(pseudo) {
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "usernames", pseudo));
+      batch.delete(doc(db, "leaderboard", pseudo));
+      await batch.commit();
+    }
+  };
+
+  // ---------- Reprise d'un ancien compte ----------
+  function enterReprise(oldProfile) {
+    $("reprisePseudo").textContent = "@" + sisIdentity.pseudo;
+    $("repriseLink").textContent = linkFor(sisIdentity.pseudo);
+    $("repriseExplain").textContent =
+      `Un ancien compte @${oldProfile.username} est encore dans la base. SIS l'efface d'abord, ` +
+      `puis recrée ton profil avec l'identité SIS. Aucun pseudo à choisir.`;
+    $("repriseGoLabel").textContent = "Reprendre avec @" + sisIdentity.pseudo;
+    setMsg($("repriseMsg"), "", "");
+    show("s-reprise");
+  }
+
+  $("repriseKeep").onclick = () => enterHome();
+
+  $("repriseGo").onclick = async () => {
+    if (!currentUser || !sisIdentity) return;
+    const btn = $("repriseGo");
+    btn.disabled = true;
+    setMsg($("repriseMsg"), "Suppression de l'ancien compte…");
+    try {
+      // On ne libère que l'ancien pseudo : celui de l'identité SIS peut
+      // appartenir à quelqu'un d'autre, on ne touche pas à son entrée.
+      const report = await purgeAccountForReregister(currentUser.uid, {
+        legacyPseudo: profile ? profile.username : ""
+      }, firestorePurgeApi);
+      if (report.errors.length) console.warn("Reprise partielle :", report.errors);
+      clearCachedProfile(currentUser.uid);
+      const photoURL = (profile && profile.photoURL) || "";
+      await createProfile(currentUser, sisIdentity.pseudo, photoURL);
+      profile = { username: sisIdentity.pseudo, photoURL };
+      enterHome(true);
+    } catch (e) {
+      console.error("Reprise impossible :", e);
+      setMsg($("repriseMsg"), "La reprise n'a pas abouti. Vérifie ta connexion et réessaie.", "err", "alert");
+      btn.disabled = false;
+    }
+  };
 
   // ---------- Création du profil (pseudo + photo) ----------
   let checkT, checkSeq = 0, pseudoOk = false;
@@ -1282,6 +1389,26 @@
     photoBlob = null; pseudoOk = false;
     setAvatar($("photoPick"), "", "", "camera"); $("photoRemove").hidden = true;
     $("setupSubmit").disabled = true; setMsg($("setupMsg"), "", "err"); $("upProg").hidden = true;
+
+    // Le chat est lié à SIS : si l'identité anonyme existe, le pseudo est
+    // déjà là. On ne le redemande pas — on efface seulement l'ancien compte
+    // de la base avant de réinscrire (voir setupForm ci-dessous).
+    if (sisIdentity) {
+      $("pseudoBlock").hidden = true;
+      $("sisSetupNote").hidden = false;
+      $("sisSetupPseudo").textContent = "@" + sisIdentity.pseudo;
+      $("sisSetupLink").textContent = linkFor(sisIdentity.pseudo);
+      $("linkPreview").textContent = linkFor(sisIdentity.pseudo);
+      $("pseudo").value = sisIdentity.pseudo;
+      pseudoOk = true;
+      $("setupSubmit").disabled = false;
+      pseudoMsg("");
+      show("s-setup");
+      return;
+    }
+
+    $("pseudoBlock").hidden = false;
+    $("sisSetupNote").hidden = true;
     const u = currentUser || {};
     const guess = String(u.displayName || (u.email || "").split("@")[0] || "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
     $("pseudo").value = guess;
@@ -1322,7 +1449,7 @@
 
   $("setupForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const pseudo = $("pseudo").value;
+    const pseudo = sisIdentity ? sisIdentity.pseudo : $("pseudo").value;
     if (!pseudoOk || !currentUser) return;
     const btn = $("setupSubmit"); btn.disabled = true; setMsg($("setupMsg"), "", "err");
     try {
@@ -1330,6 +1457,15 @@
       if (photoBlob) {
         $("upProg").hidden = false; $("upBar").style.width = "0";
         photoURL = await uploadAvatar(photoBlob, (p) => { $("upBar").style.width = Math.round(p * 100) + "%"; });
+      }
+      // Règle : l'ancien compte de la base est supprimé AVANT la
+      // réinscription. Sans cela, l'annuaire garderait l'ancien pseudo
+      // réservé et la réinscription se heurterait à des documents périmés.
+      if (sisIdentity) {
+        // Le compte de la base part d'abord ; le pseudo SIS est ensuite
+        // réservé par createProfile, qui échouera proprement s'il est pris.
+        await purgeAccountForReregister(currentUser.uid, {}, firestorePurgeApi);
+        clearCachedProfile(currentUser.uid);
       }
       await createProfile(currentUser, pseudo, photoURL);
       profile = { username: pseudo, photoURL };
