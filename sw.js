@@ -1,4 +1,4 @@
-const CACHE_NAME = "sis-cache-v34"; // change la version pour forcer la mise à jour chez tout le monde
+const CACHE_NAME = "sis-cache-v35"; // change la version pour forcer la mise à jour chez tout le monde
 const urlsToCache = [
   "index.html",
   "classement.html",
@@ -25,7 +25,6 @@ const urlsToCache = [
   "avis.html",
   "demarrer.html",
   "ajouter.html",
-  "salons.html",
   "conditions.html",
   "politiques.html",
   "propos.html",

@@ -24,7 +24,6 @@ const BACK_TARGET = {
   "pays.html": "classement.html",
   "demarrer.html": "compte.html",
   "ajouter.html": "index.html",
-  "salons.html": "index.html",
   "avis.html": "index.html",
   "conditions.html": "index.html",
   "politiques.html": "index.html",

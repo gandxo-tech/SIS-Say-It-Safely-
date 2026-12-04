@@ -25,8 +25,7 @@ const PAGES = [
   "politiques.html",
   "propos.html",
   "demarrer.html",
-  "ajouter.html",
-  "salons.html"
+  "ajouter.html"
 ];
 
 // Modules JS chargés par les pages, plus le service worker.
