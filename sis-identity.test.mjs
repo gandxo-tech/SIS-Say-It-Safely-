@@ -19,12 +19,6 @@ import {
   contactLink,
   parseContactLink,
   isContactLink,
-  createRoom,
-  rotateRoomKey,
-  roomInviteLink,
-  parseRoomLink,
-  signRoomInvite,
-  verifyRoomInvite,
   createShortCode,
   matchesShortCode,
   splitSecret,
@@ -136,30 +130,6 @@ test("lien de contact : tout reste dans le fragment", () => {
   assert.equal(parsed.verificationCode, id.verificationCode);
   assert.equal(isContactLink(link), true);
   assert.equal(isContactLink("sis.app/#j=abc&k=def"), false);
-});
-
-test("salon : lien, changement de serrure", () => {
-  const room = createRoom("Famille");
-  const link = roomInviteLink(room);
-  const parsed = parseRoomLink(link);
-  assert.equal(parsed.id, room.id);
-  assert.equal(parsed.key, room.key);
-
-  const { room: rotated, previousKey } = rotateRoomKey(room);
-  assert.equal(previousKey, room.key);
-  assert.notEqual(rotated.key, room.key);
-  assert.notEqual(rotated.id, room.id);
-  assert.equal(rotated.name, "Famille");
-});
-
-test("invitation de salon signée et infalsifiable", () => {
-  const awa = createIdentity("awa_cotonou");
-  const room = createRoom("Famille");
-  const invite = signRoomInvite(awa, room);
-  assert.equal(verifyRoomInvite(invite), true);
-
-  const tampered = { ...invite, payload: { ...invite.payload, k: "autrecle" } };
-  assert.equal(verifyRoomInvite(tampered), false);
 });
 
 test("code court à 6 chiffres : valide puis expiré", () => {

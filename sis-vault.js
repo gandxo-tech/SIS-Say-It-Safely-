@@ -1,13 +1,13 @@
 // Coffre-fort local de SIS.
 //
-// Ce module garde l'identité (les 12 mots, les clés), les contacts et les
-// salons SUR le téléphone. Rien n'est envoyé nulle part.
+// Ce module garde l'identité (les 12 mots, les clés), et les contacts
+// SUR le téléphone. Rien n'est envoyé nulle part.
 //
 // Comment c'est rangé, en mots simples :
 //   - une clé de coffre est fabriquée par le téléphone et gardée dans le
 //     magasin de clés du navigateur (IndexedDB). Elle ne peut pas être lue
 //     par du code, seulement utilisée pour ouvrir/fermer ;
-//   - le contenu (identité, contacts, salons) est chiffré avec cette clé
+//   - le contenu (identité, contacts) est chiffré avec cette clé
 //     (AES-GCM, un nonce neuf à chaque écriture) puis rangé dans le stockage
 //     local de la page.
 //
@@ -24,7 +24,7 @@ const DB_KEY = "appareil";
 export const VAULT_VERSION = 1;
 
 export function emptyState() {
-  return { version: VAULT_VERSION, identity: null, contacts: [], rooms: [], settings: {} };
+  return { version: VAULT_VERSION, identity: null, contacts: [], settings: {} };
 }
 
 /* ------------------------------------------------------------------ */
@@ -291,7 +291,6 @@ function normalizeState(input) {
     version: VAULT_VERSION,
     identity: input.identity && typeof input.identity === "object" ? input.identity : null,
     contacts: Array.isArray(input.contacts) ? input.contacts.filter((c) => c && c.pseudo) : [],
-    rooms: Array.isArray(input.rooms) ? input.rooms.filter((r) => r && r.id && r.key) : [],
     settings: input.settings && typeof input.settings === "object" ? input.settings : {}
   };
 }
@@ -304,7 +303,7 @@ export function openVault(adapters) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Aides sur l'état : contacts et salons                               */
+/* Aides sur l'état : contacts                                         */
 /* ------------------------------------------------------------------ */
 
 export function addContact(state, contact) {
@@ -325,18 +324,4 @@ export function removeContact(state, pseudo) {
 export function findContact(state, pseudo) {
   const target = String(pseudo || "").toLowerCase();
   return state.contacts.find((c) => c.pseudo === target) || null;
-}
-
-export function upsertRoom(state, room) {
-  if (!room || !room.id) throw new Error("Salon invalide");
-  const others = state.rooms.filter((r) => r.id !== room.id);
-  return { ...state, rooms: [...others, room] };
-}
-
-export function removeRoom(state, id) {
-  return { ...state, rooms: state.rooms.filter((r) => r.id !== id) };
-}
-
-export function findRoom(state, id) {
-  return state.rooms.find((r) => r.id === id) || null;
 }

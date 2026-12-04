@@ -9,9 +9,6 @@ import {
   addContact,
   removeContact,
   findContact,
-  upsertRoom,
-  removeRoom,
-  findRoom
 } from "./sis-vault.js";
 
 function makeVault(overrides = {}) {
@@ -122,26 +119,10 @@ test("les contacts s'ajoutent, se remplacent et se retirent", () => {
   assert.equal(findContact(state, "fatou"), null);
 });
 
-test("les salons s'ajoutent, se remplacent et se retirent", () => {
-  const room = { id: "r1", key: "k1", name: "Fac" };
-  let state = upsertRoom(emptyState(), room);
-  state = upsertRoom(state, { ...room, name: "Fac 2" });
-  assert.equal(state.rooms.length, 1);
-  assert.equal(findRoom(state, "r1").name, "Fac 2");
-
-  state = upsertRoom(state, { id: "r2", key: "k2", name: "Famille" });
-  assert.equal(state.rooms.length, 2);
-
-  state = removeRoom(state, "r1");
-  assert.equal(state.rooms.length, 1);
-  assert.equal(findRoom(state, "r1"), null);
-});
-
 test("un état corrompu est nettoyé au chargement", async () => {
   const vault = makeVault();
-  await vault.saveState({ version: 1, identity, contacts: "pas un tableau", rooms: [null], settings: null });
+  await vault.saveState({ version: 1, identity, contacts: "pas un tableau", settings: null });
   const state = await vault.loadState();
   assert.deepEqual(state.contacts, []);
-  assert.deepEqual(state.rooms, []);
   assert.deepEqual(state.settings, {});
 });
