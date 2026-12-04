@@ -301,7 +301,6 @@
           <div class="avatar" id="userAvatar" aria-hidden="true"></div>
           <div>
             <div class="profile-name" id="userName">—</div>
-            <div class="profile-meta" id="userEmail">—</div>
             <div class="profile-meta" id="verifyHint" hidden>Adresse email non confirmée.</div>
           </div>
         </div>
@@ -430,7 +429,6 @@
     const loadingView = $("loadingView");
     const userAvatar = $("userAvatar");
     const userName = $("userName");
-    const userEmail = $("userEmail");
     const verifyHint = $("verifyHint");
     const shareInput = $("shareInput");
     const deleteModal = $("deleteModal");
@@ -550,7 +548,6 @@
       const fresh = auth.currentUser || user;
       renderAvatar(profile.photoURL, profile.username);
       userName.textContent = "@" + profile.username;
-      userEmail.textContent = fresh.email || "";
       verifyHint.hidden = fresh.emailVerified !== false;
 
       const link = publicProfileLink(profile.username);
