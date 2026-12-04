@@ -28,7 +28,6 @@ Une plateforme pensée pour la *liberté d’expression*, le *respect* et le *pa
 - 📱 Interface responsive (mobile & desktop)
 - 🧑‍💻 Frontend hébergé via *Vercel*
 -🌐 Fil d'actualité 
--🗨️ Chat anonyme 
 
 🎯 Objectif
 

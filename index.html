@@ -370,7 +370,6 @@
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></symbol>
@@ -446,7 +445,7 @@
           </svg>
         </div>
         <div class="copy">
-          <h2>SIS, c'est un chat anonyme</h2>
+          <h2>SIS, des messages anonymes</h2>
           <p>On t'écrit sans compte, sans email, sans numéro. Tu partages ton lien, les messages arrivent dans ta boîte, et personne ne sait qui a écrit.</p>
         </div>
       </article>
@@ -1279,7 +1278,7 @@
   }
 
   // ---------- Identité SIS locale ----------
-  // Le chat est lié à SIS : l'identité anonyme (coffre du téléphone) donne le
+  // SIS s'appuie sur l'identité anonyme (coffre du téléphone) : elle donne le
   // pseudo. Quand elle est là, l'inscription ne redemande rien.
   const vault = openVault();
   async function loadSisIdentity() {
@@ -1390,7 +1389,7 @@
     setAvatar($("photoPick"), "", "", "camera"); $("photoRemove").hidden = true;
     $("setupSubmit").disabled = true; setMsg($("setupMsg"), "", "err"); $("upProg").hidden = true;
 
-    // Le chat est lié à SIS : si l'identité anonyme existe, le pseudo est
+    // SIS s'appuie sur l'identité anonyme : si elle existe, le pseudo est
     // déjà là. On ne le redemande pas — on efface seulement l'ancien compte
     // de la base avant de réinscrire (voir setupForm ci-dessous).
     if (sisIdentity) {
